@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shopify Themes Compatibility Matrix</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --text: #e8e8e8;
+    --muted: #666;
+    --green: #4ade80;
+    --green-dim: rgba(74,222,128,0.12);
+    --red: #f87171;
+    --red-dim: rgba(248,113,113,0.10);
+    --yellow: #fbbf24;
+    --yellow-dim: rgba(251,191,36,0.10);
+    --blue: #60a5fa;
+    --blue-dim: rgba(96,165,250,0.10);
+    --accent: #96BF48;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Poppins', sans-serif;
+    font-size: 15px;
+    min-height: 100vh;
+  }
+  header {
+    padding: 32px 40px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+  .logo-area img { max-width: 160px; display: block; }
+  .logo-area p { color: var(--muted); font-size: 14px; margin-top: 6px; font-family: 'DM Mono', monospace; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .filter-group { display: flex; gap: 6px; align-items: center; }
+  .filter-label { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; font-family: 'DM Mono', monospace; }
+  select, input[type="search"] {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 12px; border-radius: 6px; font-family: 'DM Mono', monospace;
+    font-size: 13px; outline: none; cursor: pointer; transition: border-color 0.15s;
+  }
+  select:focus, input:focus { border-color: var(--accent); }
+  input[type="search"] { width: 200px; }
+
+  .legend {
+    padding: 12px 40px; display: flex; gap: 20px;
+    border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
+  .dot-theme { background: var(--green); }
+  .dot-shopify { background: var(--blue); }
+  .dot-app { background: var(--yellow); }
+  .dot-custom { background: var(--red); }
+
+  .wrapper { overflow-x: auto; padding: 0 40px 40px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 900px; }
+  thead { position: sticky; top: 0; z-index: 50; }
+
+  thead tr:first-child th {
+    background: var(--surface); padding: 10px 12px 6px;
+    text-align: center; font-size: 13px; font-weight: 700; color: var(--text);
+    letter-spacing: 0.05em; border-bottom: none;
+  }
+  thead tr:first-child th:nth-child(-n+4) { text-align: left; }
+
+  .theme-header-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .theme-name { font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .theme-price {
+    font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted);
+    background: var(--surface2); padding: 2px 6px; border-radius: 3px; white-space: nowrap;
+  }
+  .theme-price.free { color: var(--green); }
+  .theme-link { font-size: 11px; color: var(--accent); text-decoration: none; font-family: 'DM Mono', monospace; }
+  .theme-link:hover { text-decoration: underline; }
+
+  thead tr:last-child th {
+    background: var(--surface); padding: 4px 0 10px;
+    text-align: center; border-bottom: 2px solid var(--border);
+  }
+
+  th:nth-child(1), td:nth-child(1) { min-width: 120px; max-width: 120px; }
+  th:nth-child(2), td:nth-child(2) { min-width: 120px; max-width: 120px; }
+  th:nth-child(3), td:nth-child(3) { min-width: 220px; }
+  th:nth-child(4), td:nth-child(4) { min-width: 100px; max-width: 100px; }
+  th:nth-child(n+5), td:nth-child(n+5) { min-width: 110px; max-width: 130px; }
+
+  tr.page-group td {
+    background: var(--surface2); padding: 10px 12px 8px;
+    font-size: 13px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.12em; color: var(--accent); border-bottom: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+  }
+  tr.section-group td {
+    background: var(--surface); padding: 8px 12px; font-size: 13px;
+    font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--border);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  tr.data-row:hover td { background: rgba(255,255,255,0.025) !important; }
+  tr.data-row td {
+    padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle;
+  }
+  td.feature-cell { color: var(--text); font-size: 14px; line-height: 1.4; }
+  td.priority-cell { font-family: 'DM Mono', monospace; font-size: 12px; text-align: center; }
+  .priority-must { background: rgba(248,113,113,0.15); color: var(--red); padding: 2px 7px; border-radius: 4px; white-space: nowrap; display: inline-block; }
+  .priority-could { background: rgba(251,191,36,0.15); color: var(--yellow); padding: 2px 7px; border-radius: 4px; white-space: nowrap; display: inline-block; }
+
+  td.theme-cell { text-align: center; padding: 6px 8px; }
+  .cell-inner { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .yn-badge {
+    font-size: 12px; font-weight: 700; font-family: 'DM Mono', monospace;
+    padding: 2px 8px; border-radius: 4px; letter-spacing: 0.03em; white-space: nowrap;
+  }
+  .yes-theme   { background: var(--green-dim); color: var(--green); }
+  .yes-shopify { background: var(--blue-dim);  color: var(--blue); }
+  .yes-app     { background: var(--yellow-dim);color: var(--yellow); }
+  .no-app      { background: var(--yellow-dim);color: var(--yellow); opacity: 0.75; }
+  .no-custom   { background: var(--red-dim);   color: var(--red); }
+  .no-none     { background: rgba(255,255,255,0.05); color: var(--muted); }
+
+  td.page-cell, td.section-cell { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; vertical-align: top; padding-top: 10px; }
+
+  .score-bar { height: 3px; border-radius: 2px; margin-top: 4px; background: var(--border); position: relative; width: 60px; }
+  .score-fill { height: 100%; border-radius: 2px; background: var(--accent); }
+  .score-pct { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 1px; }
+  .stat-chips { display: flex; gap: 4px; align-items: center; justify-content: center; }
+  .stat-chip { font-size: 11px; font-family: 'DM Mono', monospace; padding: 1px 4px; border-radius: 3px; white-space: nowrap; }
+
+  .no-results { padding: 60px; text-align: center; color: var(--muted); font-family: 'DM Mono', monospace; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <img src="https://cdn.prod.website-files.com/68a42ed7e787a4a306819ed6/690a41b3472c531801eacf5d_2e76b2c5c352ef09207d32ed7974b8ad_wecanfly-logo.svg" alt="Logo">
+    <p id="subtitle">Loading…</p>
+  </div>
+  <div class="controls">
+    <div class="filter-group">
+      <span class="filter-label">Page</span>
+      <select id="pageFilter"><option value="">All pages</option></select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Show</span>
+      <select id="supportFilter">
+        <option value="">All features</option>
+        <option value="needs-app">Needs 3rd party app</option>
+        <option value="needs-custom">Needs custom code</option>
+        <option value="native">Native (Theme/Shopify)</option>
+        <option value="must-have">Must have only</option>
+      </select>
+    </div>
+    <input type="search" id="search" placeholder="Search features…">
+  </div>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><span class="dot dot-theme"></span> Theme — built-in, no extras needed</div>
+  <div class="legend-item"><span class="dot dot-shopify"></span> Shopify — native platform feature</div>
+  <div class="legend-item"><span class="dot dot-app"></span> App — requires 3rd party app</div>
+  <div class="legend-item"><span class="dot dot-custom"></span> Custom code — requires development</div>
+</div>
+
+<div class="wrapper">
+  <table id="mainTable">
+    <thead style="top: 0px;">
+      <tr id="themeHeaders"><th>Page</th><th>Section</th><th>Feature</th><th>Priority</th></tr>
+      <tr id="scoreHeaders"></tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+  <div class="no-results" id="noResults" style="display:none">No features match the current filters.</div>
+</div>
+
+<script>
+const DATA = {"themes": ["Hyper", "Dawn", "Expanse"], "prices": {"Hyper": "$380", "Dawn": "Free", "Expanse": "$380"}, "urls": {"Hyper": "https://themes.shopify.com/themes/hyper/styles/default", "Dawn": "https://themes.shopify.com/themes/dawn/styles/default", "Expanse": "https://themes.shopify.com/themes/expanse/styles/antique"}, "styles": {"Hyper": "Bold · Performance", "Dawn": "Clean · Minimal", "Expanse": "Modern · Catalog"}, "descriptions": {"Hyper": "A high-converting theme built for speed and large catalogs with advanced merchandising features.", "Dawn": "Shopify's free reference theme — clean, fast, and fully OS 2.0 compliant with a strong foundation.", "Expanse": "Built for large catalogs and B2B, with advanced filtering, mega menu, and product comparison."}, "rows": [{"page": "Home Page", "section": "Top Navigation", "feature": "Mega Menu", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Home Page", "section": "Top Navigation", "feature": "Search", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Home Page", "section": "Top Navigation", "feature": "Wishlist", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "App"}, "Dawn": {"yn": "No", "src": "App"}, "Expanse": {"yn": "No", "src": "App"}}}, {"page": "Home Page", "section": "Top Navigation", "feature": "Cart", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Home Page", "section": "Top Navigation", "feature": "Secondary menu", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Home Page", "section": "Top Navigation", "feature": "Zmiana języków i waluty (Language & Currency switcher)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "Home Page", "section": "Hero Section", "feature": "Slider photo-video", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Home Page", "section": "Hero Section", "feature": "CTA", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Home Page", "section": "Product Section", "feature": "Listing: Nowości, bestsellery (New arrivals / bestsellers)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Home Page", "section": "Product Section", "feature": "Segmentacja usera i dopasowane treści (User segmentation / personalised content)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "App"}, "Dawn": {"yn": "No", "src": "App"}, "Expanse": {"yn": "No", "src": "App"}}}, {"page": "Home Page", "section": "Product Section", "feature": "Listing: Ostatnio przeglądałeś (Recently viewed)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Home Page", "section": "About", "feature": "Trust & Reassurance", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Home Page", "section": "About", "feature": "Info o tym, że marka jest producentem mebli (Brand manufacturer story)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Home Page", "section": "About", "feature": "Info o procesie produkcji (Production process)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Home Page", "section": "Footer", "feature": "Menu", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Home Page", "section": "Footer", "feature": "Social media links", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Home Page", "section": "Footer", "feature": "Newsletter", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Listing Page", "section": "Header", "feature": "Filtry kontekstowe / kategorie (Contextual filters / categories)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Listing Page", "section": "Sorting & Filtering", "feature": "Szybkie filtry (Quick filters)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Listing Page", "section": "Sorting & Filtering", "feature": "Sortowanie (Sorting)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "Listing Page", "section": "Sorting & Filtering", "feature": "Zaawansowane filtry (Advanced filters)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Listing Page", "section": "Listing Grid", "feature": "Kafelek produktowy – przełączane zdjęcia, tagi, Color Swatches (Product tile – swipe images, tags, color swatches)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Listing Page", "section": "SEO", "feature": "Tekst SEO (zwinięty częściowo) (Collapsible SEO text)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "Custom code"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "No", "src": "Custom code"}}}, {"page": "Product Page", "section": "Gallery", "feature": "Galeria zdjęć i video (Image & video gallery)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Product Page", "section": "Buy Section", "feature": "Breadcrumbs", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "Product Page", "section": "Buy Section", "feature": "Nazwa (Product name)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "Product Page", "section": "Buy Section", "feature": "Cena (Price with Omnibus)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "Product Page", "section": "Buy Section", "feature": "Wishlist icon", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "App"}, "Dawn": {"yn": "No", "src": "App"}, "Expanse": {"yn": "No", "src": "App"}}}, {"page": "Product Page", "section": "Buy Section", "feature": "Konfigurator produktów/wariantów (Product/variant configurator)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Product Page", "section": "Buy Section", "feature": "CTA (Add to cart)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Product Page", "section": "Buy Section", "feature": "Zamówienie próbek tkanin (Fabric sample ordering)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "App"}, "Dawn": {"yn": "No", "src": "App"}, "Expanse": {"yn": "No", "src": "App"}}}, {"page": "Product Page", "section": "Buy Section", "feature": "Polityka zwrotów (Returns policy)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "Product Page", "section": "Buy Section", "feature": "Czas dostawy (Delivery time)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "Custom code"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "No", "src": "Custom code"}}}, {"page": "Product Page", "section": "Buy Section", "feature": "Forma i koszty dostawy (Delivery methods & costs)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "Custom code"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "No", "src": "Custom code"}}}, {"page": "Product Page", "section": "Product Details", "feature": "Informacje o produkcie (Product information)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Product Page", "section": "Product Details", "feature": "Wymiary (Dimensions)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Product Page", "section": "Product Details", "feature": "Montaż (Assembly)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Product Page", "section": "Product Details", "feature": "Materiał (Material)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Product Page", "section": "Product Details", "feature": "Opinie – Reviews (Reviews)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "App"}, "Dawn": {"yn": "No", "src": "App"}, "Expanse": {"yn": "No", "src": "App"}}}, {"page": "Product Page", "section": "Up-sale / Cross-sale", "feature": "Product grid (upsell/cross-sell)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Cart Drawer", "section": "Cart Drawer", "feature": "Info: produkt dodany do koszyka (Added to cart notification)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Cart Drawer", "section": "Cart Drawer", "feature": "Upsell – środki pielęgnacyjne (Upsell care products)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Cart Drawer", "section": "Cart Drawer", "feature": "Upsell tekstyliów (Upsell textiles)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Cart Drawer", "section": "Cart Drawer", "feature": "Info – darmowa wysyłka od X (Free shipping threshold bar)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Cart Drawer", "section": "Cart Drawer", "feature": "Podglądowe zdjęcie produktu (Product thumbnail in cart)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Cart Drawer", "section": "Cart Drawer", "feature": "Pełna konfiguracja wypisana (Full variant config summary)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "Custom code"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "No", "src": "Custom code"}}}, {"page": "Cart Page", "section": "Buy / Summary Section", "feature": "Edycja zawartości koszyka (Cart editing)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Cart Page", "section": "Buy / Summary Section", "feature": "Polityka zwrotów (Returns policy)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "Cart Page", "section": "Buy / Summary Section", "feature": "Dostępne metody płatności (Payment methods)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "Cart Page", "section": "Buy / Summary Section", "feature": "Czas i koszty dostawy (Delivery time & cost)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "Custom code"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "No", "src": "Custom code"}}}, {"page": "Cart Page", "section": "Buy / Summary Section", "feature": "Podglądowe zdjęcie produktu (Product thumbnail)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Cart Page", "section": "Buy / Summary Section", "feature": "Pełna konfiguracja wypisana (Full variant config)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "Custom code"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "No", "src": "Custom code"}}}, {"page": "Cart Page", "section": "Buy / Summary Section", "feature": "Liczba produktów (Item count)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "Cart Page", "section": "Buy / Summary Section", "feature": "Komentarz do dostawy (Delivery comment / note)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "Cart Page", "section": "Buy / Summary Section", "feature": "Dodatkowe opcje – wniesienie, montaż (Assembly / delivery add-ons)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "Custom code"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "No", "src": "Custom code"}}}, {"page": "Cart Page", "section": "Buy / Summary Section", "feature": "Zakupy ratalne – Klarna / Pay (Installment payments)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "Cart Page", "section": "Buy / Summary Section", "feature": "Obsługa porzuconych koszyków (Abandoned cart recovery)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "Cart Page", "section": "Up-sale / Cross-sale", "feature": "Product grid dla Tekstylia (Textile upsell grid)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Extra Pages", "section": "Extra Pages", "feature": "FAQ page", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "Custom code"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "No", "src": "Custom code"}}}, {"page": "Extra Pages", "section": "Extra Pages", "feature": "Blog page", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Extra Pages", "section": "Extra Pages", "feature": "Shop the Look", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "Custom code"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "Extra Pages", "section": "Extra Pages", "feature": "B2B Formularz (B2B form)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "Custom code"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "No", "src": "Custom code"}}}, {"page": "Extra Pages", "section": "Extra Pages", "feature": "Wishlist page", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "App"}, "Dawn": {"yn": "No", "src": "App"}, "Expanse": {"yn": "No", "src": "App"}}}, {"page": "Extra Pages", "section": "Extra Pages", "feature": "Help Center page", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "App"}, "Dawn": {"yn": "No", "src": "App"}, "Expanse": {"yn": "No", "src": "App"}}}, {"page": "IT Ecosystem", "section": "Logistics & Shipping", "feature": "Różne czasy dostawy dla różnych SKU (Different delivery times per SKU)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "Custom code"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "No", "src": "Custom code"}}}, {"page": "IT Ecosystem", "section": "Logistics & Shipping", "feature": "Made to order – logika biznesowa (Made to order business logic)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "Custom code"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "No", "src": "Custom code"}}}, {"page": "IT Ecosystem", "section": "Logistics & Shipping", "feature": "Logika wysyłek – grupy, rozmiary, dodatki (Shipping logic groups, sizes, add-ons)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "Custom code"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "No", "src": "Custom code"}}}, {"page": "IT Ecosystem", "section": "Logistics & Shipping", "feature": "Różne ceny dostawy wg kodu pocztowego (Delivery price by postal code)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "Custom code"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "No", "src": "Custom code"}}}, {"page": "IT Ecosystem", "section": "Markets & Localisation", "feature": "Obsługiwane rynki: PL, DE, AT, FR (Multi-market)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "IT Ecosystem", "section": "Markets & Localisation", "feature": "Obsługiwane waluty: PLN, EUR (Multi-currency)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "IT Ecosystem", "section": "Markets & Localisation", "feature": "Obsługiwane języki: PL, DE, EN, FR (Multi-language)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "IT Ecosystem", "section": "Product & Content", "feature": "Pliki do pobrania na PDP (Downloadable files on PDP)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "Custom code"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "No", "src": "Custom code"}}}, {"page": "IT Ecosystem", "section": "Product & Content", "feature": "Konfigurator wyboru tkaniny i koloru (Fabric & colour configurator)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "IT Ecosystem", "section": "Product & Content", "feature": "Galeria per variant (Per-variant gallery)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "Custom code"}, "Dawn": {"yn": "No", "src": "Custom code"}, "Expanse": {"yn": "No", "src": "Custom code"}}}, {"page": "IT Ecosystem", "section": "Product & Content", "feature": "Produkt rozbity na tkaniny, kolory, rozmiary (Variants: fabric, colour, size)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "IT Ecosystem", "section": "Product & Content", "feature": "Bannery na kolekcjach (Collection banners)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "IT Ecosystem", "section": "Product & Content", "feature": "Natywna wyszukiwarka (Native search)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "IT Ecosystem", "section": "Product & Content", "feature": "Inventory flow", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "IT Ecosystem", "section": "Promotions & Marketing", "feature": "Rabaty za opinie (Discount for reviews)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "App"}, "Dawn": {"yn": "No", "src": "App"}, "Expanse": {"yn": "No", "src": "App"}}}, {"page": "IT Ecosystem", "section": "Promotions & Marketing", "feature": "Zestawy – Bundle (Bundles)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "App"}, "Dawn": {"yn": "No", "src": "App"}, "Expanse": {"yn": "No", "src": "App"}}}, {"page": "IT Ecosystem", "section": "Promotions & Marketing", "feature": "Rabaty i kody promocyjne (Discounts & promo codes)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "IT Ecosystem", "section": "Promotions & Marketing", "feature": "Upselling / cross-sell", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "IT Ecosystem", "section": "Promotions & Marketing", "feature": "Produkty komplementarne (Complementary products)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "IT Ecosystem", "section": "Promotions & Marketing", "feature": "GWP – Gift with Purchase", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "App"}, "Dawn": {"yn": "No", "src": "App"}, "Expanse": {"yn": "No", "src": "App"}}}, {"page": "IT Ecosystem", "section": "Promotions & Marketing", "feature": "Rabaty eventowe + komunikacja (Event discounts + cart/PDP messaging)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Theme"}, "Dawn": {"yn": "Yes", "src": "Theme"}, "Expanse": {"yn": "Yes", "src": "Theme"}}}, {"page": "IT Ecosystem", "section": "Promotions & Marketing", "feature": "Program influencer – kod dedykowany (Influencer programme)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "App"}, "Dawn": {"yn": "No", "src": "App"}, "Expanse": {"yn": "No", "src": "App"}}}, {"page": "IT Ecosystem", "section": "Promotions & Marketing", "feature": "Program architekci – dedykowany rabat (Architect / partner programme)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "App"}, "Dawn": {"yn": "No", "src": "App"}, "Expanse": {"yn": "No", "src": "App"}}}, {"page": "IT Ecosystem", "section": "CRM & Retention", "feature": "Odzyskiwanie klienta po 20-30 min (Cart recovery / re-engagement)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "IT Ecosystem", "section": "CRM & Retention", "feature": "Komunikacja o wsparciu w wyborze (Support / advice messaging)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "App"}, "Dawn": {"yn": "No", "src": "App"}, "Expanse": {"yn": "No", "src": "App"}}}, {"page": "IT Ecosystem", "section": "CRM & Retention", "feature": "Segmenty użytkowników (User segments)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "App"}, "Dawn": {"yn": "No", "src": "App"}, "Expanse": {"yn": "No", "src": "App"}}}, {"page": "IT Ecosystem", "section": "CRM & Retention", "feature": "Konta klientów (Customer accounts)", "priority": "", "themes": {"Hyper": {"yn": "Yes", "src": "Shopify"}, "Dawn": {"yn": "Yes", "src": "Shopify"}, "Expanse": {"yn": "Yes", "src": "Shopify"}}}, {"page": "IT Ecosystem", "section": "CRM & Retention", "feature": "Konta współpracujące partnerskie (Partner / B2B accounts)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "App"}, "Dawn": {"yn": "No", "src": "App"}, "Expanse": {"yn": "No", "src": "App"}}}, {"page": "IT Ecosystem", "section": "CRM & Retention", "feature": "Logowanie przez social media (Social login)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "App"}, "Dawn": {"yn": "No", "src": "App"}, "Expanse": {"yn": "No", "src": "App"}}}, {"page": "IT Ecosystem", "section": "CRM & Retention", "feature": "Obsługa klienta i wsparcie (Customer service / support)", "priority": "", "themes": {"Hyper": {"yn": "No", "src": "App"}, "Dawn": {"yn": "No", "src": "App"}, "Expanse": {"yn": "No", "src": "App"}}}]};
+
+const themes = DATA.themes;
+const prices = DATA.prices;
+const urls   = DATA.urls || {};
+const rows   = DATA.rows;
+
+// Subtitle
+const pages = [...new Set(rows.map(r => r.page).filter(Boolean))];
+document.getElementById('subtitle').innerHTML =
+  `<span style="color:#fff">Shopify Theme Compatibility Matrix</span> <span style="color:#666">${rows.length} features · ${pages.length} pages · ${themes.length} themes</span>`;
+
+// Page filter options
+const pf = document.getElementById('pageFilter');
+pages.forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; pf.appendChild(o); });
+
+// Theme header row
+const thRow = document.getElementById('themeHeaders');
+themes.forEach(t => {
+  const th = document.createElement('th');
+  const isFree = (prices[t] || '').toLowerCase() === 'free';
+  const link = urls[t] ? `<a class="theme-link" href="${urls[t]}" target="_blank">↗ view</a>` : '';
+  th.innerHTML = `<div class="theme-header-cell">
+    <span class="theme-name">${t}</span>
+    <span class="theme-price${isFree?' free':''}">${prices[t] || ''}</span>
+    ${link}
+  </div>`;
+  thRow.appendChild(th);
+});
+
+function getCellClass(yn, src) {
+  if (yn === 'Yes') {
+    if (src === 'Theme') return 'yes-theme';
+    if (src === 'Shopify') return 'yes-shopify';
+    if (src === 'App') return 'yes-app';
+    return 'yes-theme';
+  }
+  if (src === 'App') return 'no-app';
+  if (src === 'Custom code') return 'no-custom';
+  return 'no-none';
+}
+
+function getCellLabel(yn, src) {
+  if (yn === 'Yes') return src || 'Yes';
+  if (!src) return '—';
+  return src;
+}
+
+function buildScoreRow(filteredRows) {
+  const sr = document.getElementById('scoreHeaders');
+  sr.innerHTML = '';
+  for (let i = 0; i < 4; i++) sr.appendChild(document.createElement('th'));
+  themes.forEach(t => {
+    const th = document.createElement('th');
+    const total  = filteredRows.filter(r => r.themes[t]).length;
+    const native = filteredRows.filter(r => {
+      const d = r.themes[t]; if (!d) return false;
+      return d.yn === 'Yes' && (d.src === 'Theme' || d.src === 'Shopify');
+    }).length;
+    const pct = total > 0 ? Math.round(native / total * 100) : 0;
+    th.innerHTML = `<div style="display:flex;align-items:center;gap:6px;justify-content:center;"><div class="stat-chips"><span class="stat-chip yes-theme">${native}/${total}</span></div><div class="score-bar"><div class="score-fill" style="width:${pct}%"></div></div></div>
+      <div class="score-pct">${pct}% native</div>`;
+    sr.appendChild(th);
+  });
+}
+
+function renderTable() {
+  const pageVal    = document.getElementById('pageFilter').value;
+  const supportVal = document.getElementById('supportFilter').value;
+  const searchVal  = document.getElementById('search').value.toLowerCase();
+
+  let filtered = rows.filter(r => {
+    if (pageVal && r.page !== pageVal) return false;
+    if (searchVal && !r.feature.toLowerCase().includes(searchVal) &&
+        !r.section.toLowerCase().includes(searchVal)) return false;
+    if (supportVal === 'needs-app')    return themes.some(t => r.themes[t] && r.themes[t].src === 'App');
+    if (supportVal === 'needs-custom') return themes.some(t => r.themes[t] && r.themes[t].src === 'Custom code');
+    if (supportVal === 'native')       return themes.every(t => !r.themes[t] || r.themes[t].yn !== 'Yes' || r.themes[t].src === 'Theme' || r.themes[t].src === 'Shopify');
+    if (supportVal === 'must-have')    return r.priority === 'Must have';
+    return true;
+  });
+
+  buildScoreRow(filtered);
+
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  document.getElementById('noResults').style.display = filtered.length === 0 ? 'block' : 'none';
+  if (filtered.length === 0) return;
+
+  let lastPage = null, lastSection = null;
+  filtered.forEach(row => {
+    if (row.page !== lastPage) {
+      lastPage = row.page; lastSection = null;
+      const tr = document.createElement('tr'); tr.className = 'page-group';
+      const td = document.createElement('td'); td.colSpan = 4 + themes.length;
+      td.textContent = '▸ ' + (row.page || '');
+      tr.appendChild(td); tbody.appendChild(tr);
+    }
+    if (row.section !== lastSection && row.section) {
+      lastSection = row.section;
+      const tr = document.createElement('tr'); tr.className = 'section-group';
+      const td = document.createElement('td'); td.colSpan = 4 + themes.length;
+      td.textContent = row.section;
+      tr.appendChild(td); tbody.appendChild(tr);
+    }
+    const tr = document.createElement('tr'); tr.className = 'data-row';
+    const priority = row.priority === 'Must have'
+      ? '<span class="priority-must">Must have</span>'
+      : row.priority === 'Could have'
+      ? '<span class="priority-could">Could have</span>'
+      : '';
+    tr.innerHTML = `<td class="page-cell"></td><td class="section-cell"></td>
+      <td class="feature-cell">${row.feature}</td>
+      <td class="priority-cell">${priority}</td>`;
+    themes.forEach(t => {
+      const d = row.themes[t] || {yn: '-', src: ''};
+      const td = document.createElement('td'); td.className = 'theme-cell';
+      td.innerHTML = `<div class="cell-inner"><span class="yn-badge ${getCellClass(d.yn, d.src)}">${getCellLabel(d.yn, d.src)}</span></div>`;
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById('pageFilter').addEventListener('change', renderTable);
+document.getElementById('supportFilter').addEventListener('change', renderTable);
+document.getElementById('search').addEventListener('input', renderTable);
+renderTable();
+
+
+</script>
+</body>
+</html>
